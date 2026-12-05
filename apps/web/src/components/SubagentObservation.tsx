@@ -4,14 +4,14 @@ import {
   type SubagentUsage,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import type { TaskAgentObservation } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 
 const ENTRY_LABELS = {
-  user: msg("Task", { $context: "subagent chat entry: the prompt given to the agent" }),
-  assistant: msg("Reply", { $context: "subagent chat entry: the agent's response" }),
-  reasoning: msg("Reasoning", { $context: "subagent chat entry: the agent's thinking" }),
-  tool: msg("Tool", { $context: "subagent chat entry: a tool call" }),
-} satisfies Record<TaskAgentObservation["entries"][number]["kind"], string>;
+  user: msg({ context: "subagent chat entry: the prompt given to the agent" })`Task`,
+  assistant: msg({ context: "subagent chat entry: the agent's response" })`Reply`,
+  reasoning: msg({ context: "subagent chat entry: the agent's thinking" })`Reasoning`,
+  tool: msg({ context: "subagent chat entry: a tool call" })`Tool`,
+} satisfies Record<TaskAgentObservation["entries"][number]["kind"], string | Msg>;
 
 export function SubagentObservation({
   observation,
@@ -28,13 +28,13 @@ export function SubagentObservation({
         {formatSubagentContextUsage(observation.contextUsage, m)}
         {" · "}
         {usage?.outputTokens !== undefined
-          ? gt("{tokens} output tokens", { tokens: formatSubagentTokenCount(usage.outputTokens) })
-          : gt("Output tokens unavailable")}
+          ? gt`${{ tokens: formatSubagentTokenCount(usage.outputTokens) }} output tokens`
+          : gt`Output tokens unavailable`}
       </p>
       <p className="text-muted-foreground">
         {observation.truncated
-          ? gt("Recent observed chat. Earlier text was omitted.")
-          : gt("Recent observed chat.")}
+          ? gt`Recent observed chat. Earlier text was omitted.`
+          : gt`Recent observed chat.`}
       </p>
       {observation.entries.length === 0 ? (
         <p>

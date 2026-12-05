@@ -37,16 +37,14 @@ export function ModelProxySettingsSection({
   return (
     <SettingsSection {...searchableSetting("model-proxy")}>
       <SettingsRow
-        title={gt("Proxy URL")}
-        description={gt(
-          "An OpenAI- and Anthropic-compatible proxy reachable from this environment. Turn it on for each Codex or Claude provider in its Environment settings.",
-        )}
+        title={gt`Proxy URL`}
+        description={gt`An OpenAI- and Anthropic-compatible proxy reachable from this environment. Turn it on for each Codex or Claude provider in its Environment settings.`}
         control={
           <div inert={readOnly} aria-disabled={readOnly || undefined} className={controlClassName}>
             <DraftInput
               size="sm"
               className={INPUT_CLASS_NAME}
-              aria-label={gt("Model proxy URL")}
+              aria-label={gt`Model proxy URL`}
               value={modelProxy.url}
               placeholder={DEFAULT_MODEL_PROXY_URL}
               spellCheck={false}
@@ -59,19 +57,17 @@ export function ModelProxySettingsSection({
         }
       />
       <SettingsRow
-        title={gt("API key")}
-        description={gt(
-          "The proxy's own client key, if it requires one. Not an OpenAI or Anthropic key.",
-        )}
+        title={gt`API key`}
+        description={gt`The proxy's own client key, if it requires one. Not an OpenAI or Anthropic key.`}
         control={
           <div inert={readOnly} aria-disabled={readOnly || undefined} className={controlClassName}>
             <SecretInput
               size="sm"
               className={INPUT_CLASS_NAME}
-              aria-label={gt("Model proxy API key")}
+              aria-label={gt`Model proxy API key`}
               configured={keyConfigured}
               value=""
-              placeholder={gt("Optional")}
+              placeholder={gt`Optional`}
               onCommit={(apiKey) => updateSettings({ modelProxy: { apiKey } })}
             />
             {keyConfigured ? (
@@ -79,7 +75,7 @@ export function ModelProxySettingsSection({
                 type="button"
                 size="icon-sm"
                 variant="ghost-destructive"
-                aria-label={gt("Clear model proxy API key")}
+                aria-label={gt`Clear model proxy API key`}
                 onClick={() => updateSettings({ modelProxy: { apiKey: "" } })}
               >
                 <XIcon className="size-3.5" />

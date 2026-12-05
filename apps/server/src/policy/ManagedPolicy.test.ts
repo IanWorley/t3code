@@ -14,6 +14,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import { BUILT_IN_DRIVERS } from "../provider/builtInDrivers.ts";
 import * as ManagedPolicy from "./ManagedPolicy.ts";
 import { disallowedDriverReason, providerHostEnvironment } from "./managedProviders.ts";
+import * as ManagedSettings from "./managedSettings.ts";
 
 it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
   const loadFrom = (contents: string | undefined) =>
@@ -53,6 +54,23 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
       });
     }),
   );
+
+  it("lists only settings a policy can manage", () => {
+    const listed = ManagedSettings.listManageableSettings();
+    const paths = listed.map(([path]) => path);
+    assert.include(paths, "storageCleanup.logsAfterDays");
+    assert.include(paths, "backgroundActivity.baseProfile");
+    assert.include(paths, "backgroundActivity.overrides.pauseWhenOnBattery");
+    assert.notInclude(paths, "backgroundActivity.overrides");
+    assert.notInclude(paths, "projectSettingsOverrides");
+    assert.notInclude(paths, "compactIdleThreads");
+    assert.notOk(paths.some((path) => path.startsWith("observability")));
+    for (const [path, value] of listed) {
+      if (value === undefined) continue;
+      const managed = ManagedSettings.makeManagedSettings({ [path]: { value, locked: false } });
+      assert.equal(managed._tag, "Valid", path);
+    }
+  });
 
   it.effect("tells clients which capabilities the policy switches off", () =>
     Effect.gen(function* () {
@@ -408,9 +426,26 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
       });
       assert.equal(
         disallowedDriverReason(policy.summary, ProviderDriverKind.make("cursor")),
-        "Example Corp's policy does not allow the Cursor provider.",
+        "Example Corp's policy does not allow the Grok Build provider.",
       );
       assert.isUndefined(disallowedDriverReason(policy.summary, ProviderDriverKind.make("codex")));
+    }),
+  );
+
+  it.effect("keeps a trailing escaped space in locked Codex launch arguments", () =>
+    Effect.gen(function* () {
+      const launchArgs = "--cloud-skills-snapshot /tmp/skills.json\\ ";
+      const policy = yield* loadFrom(
+        JSON.stringify({
+          schemaVersion: 1,
+          organization: "Acme",
+          limits: { providers: { instances: { codex: { locked: true, launchArgs } } } },
+        }),
+      );
+      const effective = policy.providers.applyLimits(DEFAULT_SERVER_SETTINGS);
+      assert.deepEqual(effective.providerInstances[ProviderInstanceId.make("codex")]?.config, {
+        launchArgs,
+      });
     }),
   );
 
