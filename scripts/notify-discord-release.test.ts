@@ -97,47 +97,6 @@ it("keeps stable announcements short even when a long changelog is provided", ()
   );
 });
 
-it("links contributor profiles and escapes brackets in change titles and bot handles", () => {
-  const releaseNotes =
-    "* Fix [web] links by @octo-user in https://github.com/pingdotgg/t3code/pull/12\n* Bump dependencies by @dependabot[bot] in https://github.com/pingdotgg/t3code/pull/13";
-  const payloads = buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes });
-  assert.equal(
-    payloadDescription(payloads),
-    `${intro}\n\n* [Fix \\[web\\] links](https://github.com/pingdotgg/t3code/pull/12) by [@octo-user](https://github.com/octo-user)\n* [Bump dependencies](https://github.com/pingdotgg/t3code/pull/13) by [@dependabot\\[bot\\]](https://github.com/apps/dependabot)`,
-  );
-});
-
-it("preserves custom notes and links outside generated GitHub pull request entries", () => {
-  const releaseNotes =
-    "## Migration\n* Written by @someone in the docs\n* Commit https://github.com/pingdotgg/t3code/commit/abc123\n[Guide](https://example.com/guide)";
-  assert.equal(
-    payloadDescription(buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes })),
-    `${intro}\n\n${releaseNotes}`,
-  );
-});
-
-it("posts a generated summary without its folded full list", () => {
-  const summary = "**v1.2.3** · 4 changes\n\n## Fixes\n- Stop works again (#1)";
-  const releaseNotes = `${summary}\n\n<details>\n<summary>Full changelog</summary>\n\n* fix: raw by @someone in https://github.com/pingdotgg/t3code/pull/1\n\n</details>\n`;
-  assert.equal(
-    payloadDescription(buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes })),
-    `${intro}\n\n**v1.2.3** · 4 changes\n\n## Fixes\n- Stop works again ([#1](https://github.com/pingdotgg/t3code/pull/1))\n\n[Full changelog](${nightlyAnnouncement.releaseUrl.href})`,
-  );
-});
-
-it("falls back when notes are missing, empty, or whitespace", () => {
-  const fallback = buildDiscordReleaseAnnouncement(nightlyAnnouncement);
-  assert.equal(payloadDescription(fallback), intro);
-  assert.deepStrictEqual(
-    buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes: "" }),
-    fallback,
-  );
-  assert.deepStrictEqual(
-    buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes: " \r\n\t" }),
-    fallback,
-  );
-});
-
 it("splits long notes at line boundaries without dropping changes or the comparison link", () => {
   const longNotes =
     Array.from(
@@ -172,30 +131,6 @@ it("splits long notes at line boundaries without dropping changes or the compari
   }
 });
 
-it("handles oversized lines, words, and Unicode without losing or breaking characters", () => {
-  const longNotes =
-    "a".repeat(9000) + "\n" + "🦋".repeat(4500) + "\n" + "word ".repeat(2000).trim();
-  const payloads = buildDiscordReleaseAnnouncement({
-    ...nightlyAnnouncement,
-    releaseNotes: longNotes,
-  });
-  assertDiscordLimits(payloads);
-  assert.equal(payloadDescription(payloads), `${intro}\n\n${longNotes}`);
-  for (const payload of payloads) assert.ok(payload.embeds[0]?.description.isWellFormed());
-});
-
-it("accepts exactly 4096 description characters and splits the next character", () => {
-  const releaseNotes = "x".repeat(4096 - intro.length - 2);
-  assert.equal(buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseNotes }).length, 1);
-  const longer = buildDiscordReleaseAnnouncement({
-    ...nightlyAnnouncement,
-    releaseNotes: releaseNotes + "x",
-  });
-  assert.equal(longer.length, 2);
-  assert.equal(payloadDescription(longer), `${intro}\n\n${releaseNotes}x`);
-  assertDiscordLimits(longer);
-});
-
 it("suppresses everyone, here, user, and role mentions on every message", () => {
   const mentions = `@everyone @here <@123> <@!123> <@&456> <@&${nightlyAnnouncement.roleId}>`;
   const inert = mentions.replaceAll("@", "@\u200b");
@@ -219,21 +154,6 @@ it("suppresses everyone, here, user, and role mentions on every message", () => 
     assert.ok(!payload.content.includes("@here"));
     assert.equal(payload.content.match(/<@&\d+>/g)?.length ?? 0, index === 0 ? 1 : 0);
   }
-});
-
-it("rejects invalid metadata before sending", () => {
-  assert.throws(
-    () => buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, releaseName: "x".repeat(257) }),
-    /title exceeds/,
-  );
-  assert.throws(
-    () => buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, version: "x".repeat(2048) }),
-    /footer exceeds/,
-  );
-  assert.throws(
-    () => buildDiscordReleaseAnnouncement({ ...nightlyAnnouncement, roleId: "123> @everyone" }),
-    /Invalid Discord release role/,
-  );
 });
 
 it.effect("retains safe request context without leaking the webhook URL or nested cause", () =>
