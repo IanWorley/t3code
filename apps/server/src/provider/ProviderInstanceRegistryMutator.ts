@@ -1,10 +1,10 @@
 /** Reconcile closes removed/replaced scopes before creating replacements: at most one live instance per id. */
 import type {
-  ModelProxySettings,
   ProviderInstanceConfig,
   ProviderInstanceId,
-  SecretReference,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { SecretReference } from "@t3tools/contracts/secretReference";
+import type { ModelProxySettings } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 

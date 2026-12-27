@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import type { TaskAgentObservation } from "@t3tools/contracts";
+import type { TaskAgentObservation } from "@t3tools/contracts/providerRuntime";
 import {
   formatSubagentContextUsage,
   formatSubagentTokenCount,

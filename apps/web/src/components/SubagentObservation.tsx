@@ -3,7 +3,7 @@ import {
   formatSubagentTokenCount,
   type SubagentUsage,
 } from "@t3tools/client-runtime/state/subagentRuntime";
-import type { TaskAgentObservation } from "@t3tools/contracts";
+import type { TaskAgentObservation } from "@t3tools/contracts/providerRuntime";
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 
 const ENTRY_LABELS = {

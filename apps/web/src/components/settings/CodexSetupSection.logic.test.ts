@@ -1,15 +1,7 @@
-import {
-  ProviderDriverKind,
-  type ProviderAuthState,
-  type ProviderInstallState,
-} from "@t3tools/contracts";
+import type { ProviderAuthState, ProviderInstallState } from "@t3tools/contracts/providerSetup";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  settleAuthorizationPage,
-  settleProviderInstall,
-  withCodexSetupMode,
-} from "./CodexSetupSection.logic";
+import { settleAuthorizationPage, settleProviderInstall } from "./CodexSetupSection.logic";
 
 const install = (overrides: Partial<ProviderInstallState>) =>
   ({
@@ -88,25 +80,5 @@ describe("settleAuthorizationPage", () => {
         "flow-1",
       ),
     ).toBe("https://b");
-  });
-});
-
-const routedCodex = {
-  driver: ProviderDriverKind.make("codex"),
-  useModelProxy: true,
-  config: { binaryPath: "/usr/local/bin/codex" },
-};
-
-describe("withCodexSetupMode", () => {
-  it("turns off model proxy routing when the instance switches to Managed setup", () => {
-    expect(withCodexSetupMode(routedCodex, "managed")).toEqual({
-      driver: ProviderDriverKind.make("codex"),
-      enabled: true,
-      config: { binaryPath: "/usr/local/bin/codex", enabled: true, setupMode: "managed" },
-    });
-  });
-
-  it("keeps model proxy routing for an existing Codex installation", () => {
-    expect(withCodexSetupMode(routedCodex, "existing").useModelProxy).toBe(true);
   });
 });

@@ -1,8 +1,5 @@
-import {
-  DEFAULT_MODEL_PROXY_URL,
-  type EnvironmentId,
-  type UnifiedSettings,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_MODEL_PROXY_URL, type UnifiedSettings } from "@t3tools/contracts/settings";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 
@@ -38,7 +35,7 @@ export function ModelProxySettingsSection({
     <SettingsSection {...searchableSetting("model-proxy")}>
       <SettingsRow
         title={gt`Proxy URL`}
-        description={gt`An OpenAI- and Anthropic-compatible proxy reachable from this environment. Turn it on for each Codex or Claude provider in its Environment settings.`}
+        description={gt`An OpenAI- and Anthropic-compatible proxy reachable from this environment. Turn it on for each Codex or Claude provider in its Launch settings.`}
         control={
           <div inert={readOnly} aria-disabled={readOnly || undefined} className={controlClassName}>
             <DraftInput

@@ -14,7 +14,7 @@ remotely, the server machine connects to the proxy, not your phone or browser.
    address.
 3. If the proxy requires a client key, enter it in **API key**. This is the proxy's own key, not an
    OpenAI or Anthropic key. It is stored in the server's secret store and hidden after saving.
-4. Select a Codex or Claude provider and turn on **Model proxy** under its **Environment** section.
+4. Select a Codex or Claude provider and turn on **Model proxy** under **Launch settings**.
 
 New sessions use the proxy once it is on. Start a new thread if an existing one should switch.
 

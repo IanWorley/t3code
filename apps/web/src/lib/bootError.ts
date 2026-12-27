@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
 
 // Boot recovery loads before any package code, so these mirror @t3tools/shared/cliRelease.
 const FALLBACK_TRIAGE_COMMAND = "npx @ianworleyxyz/t3 triage";
