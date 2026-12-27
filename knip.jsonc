@@ -121,6 +121,8 @@
         "src/components/wrapped/mobileWrappedEntry.tsx!",
         "src/components/wrapped/mobileWrappedUtilsShim.ts!",
         "scripts/warm-dep-cache.ts",
+        // ci.yml runs this in a subshell that knip does not parse.
+        "scripts/verify-built-boot.ts",
         "test/fixtures/**/*.mjs",
       ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
